@@ -3,6 +3,58 @@ document.documentElement.classList.add('js');
 const all = (s) => [...document.querySelectorAll(s)];
 const byId = (id) => document.getElementById(id);
 
+// Language toggle (EN/DE)
+const LANG_KEY = 'sg-lang';
+const STR = {
+  en: {
+    go: 'Go',
+    notYet: 'Not yet',
+    goConditions: 'Go, with conditions',
+    allGood: 'Everything on this list is in place. Record the decision and the evidence behind it.',
+    closeBefore: (list) => 'Close ' + list + ' before you commit to the date.',
+    agreeOwner: (list) => 'Agree an owner and a deadline for ' + list + '.',
+    join: (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]),
+    blueApproved: 'Approved, applied and logged.',
+    blueDeclined: 'Declined. Nothing changes.',
+  },
+  de: {
+    go: 'Go',
+    notYet: 'Noch nicht',
+    goConditions: 'Go, mit Auflagen',
+    allGood: 'Alles auf dieser Liste ist erledigt. Halten Sie die Entscheidung und die Belege dazu fest.',
+    closeBefore: (list) => 'Schließen Sie ' + list + ' ab, bevor Sie sich auf den Termin festlegen.',
+    agreeOwner: (list) => 'Vereinbaren Sie einen Verantwortlichen und eine Frist für ' + list + '.',
+    join: (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]),
+    blueApproved: 'Freigegeben, umgesetzt und protokolliert.',
+    blueDeclined: 'Abgelehnt. Nichts ändert sich.',
+  },
+};
+let blueState = '';
+const getLang = () => { try { return localStorage.getItem(LANG_KEY) === 'de' ? 'de' : 'en'; } catch { return 'en'; } };
+const setLangStorage = (lang) => { try { localStorage.setItem(LANG_KEY, lang); } catch {} };
+
+function applyLang(lang) {
+  document.documentElement.lang = lang;
+  all('.i18n-en').forEach((el) => { el.hidden = lang !== 'en'; });
+  all('.i18n-de').forEach((el) => { el.hidden = lang !== 'de'; });
+  all('[data-aria-de]').forEach((el) => {
+    const val = lang === 'de' ? el.dataset.ariaDe : el.dataset.ariaEn;
+    if (el.hasAttribute('aria-label')) el.setAttribute('aria-label', val);
+    else if (el.hasAttribute('alt')) el.setAttribute('alt', val);
+  });
+  const titleAttr = lang === 'de' ? 'titleDe' : 'titleEn';
+  if (document.documentElement.dataset[titleAttr]) document.title = document.documentElement.dataset[titleAttr];
+  all('[data-lang]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang)));
+  updateVerdict();
+  if (blueState) decide(blueState);
+}
+
+all('[data-lang]').forEach((btn) => btn.addEventListener('click', () => {
+  const lang = btn.dataset.lang;
+  setLangStorage(lang);
+  applyLang(lang);
+}));
+
 // Scroll reveal
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver((entries) => {
@@ -40,7 +92,6 @@ all('[data-tab]').forEach((tab) => tab.addEventListener('click', () => {
 }));
 
 // Go-live check
-const join = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 const GATE_KEY = 'sg-golive-gates';
 const readSaved = () => {
   try {
@@ -51,16 +102,18 @@ const readSaved = () => {
 const writeSaved = (todos) => { try { localStorage.setItem(GATE_KEY, JSON.stringify(todos)); } catch {} };
 
 function updateVerdict() {
+  const s = STR[getLang()];
+  const todoText = (g) => (getLang() === 'de' ? g.dataset.todoDe : g.dataset.todoEn);
   const open = all('.gate').filter((g) => g.getAttribute('aria-pressed') !== 'true');
   const critical = open.filter((g) => 'critical' in g.dataset);
-  let verdict = 'Go';
-  let reason = 'Everything on this list is in place. Record the decision and the evidence behind it.';
+  let verdict = s.go;
+  let reason = s.allGood;
   if (critical.length) {
-    verdict = 'Not yet';
-    reason = 'Close ' + join(critical.map((g) => g.dataset.todo)) + ' before you commit to the date.';
+    verdict = s.notYet;
+    reason = s.closeBefore(s.join(critical.map(todoText)));
   } else if (open.length) {
-    verdict = 'Go, with conditions';
-    reason = 'Agree an owner and a deadline for ' + join(open.map((g) => g.dataset.todo)) + '.';
+    verdict = s.goConditions;
+    reason = s.agreeOwner(s.join(open.map(todoText)));
   }
   byId('verdict').textContent = verdict;
   byId('reason').textContent = reason;
@@ -68,21 +121,25 @@ function updateVerdict() {
 
 const saved = readSaved();
 all('.gate').forEach((gate) => {
-  if (saved.includes(gate.dataset.todo)) gate.setAttribute('aria-pressed', 'true');
+  if (saved.includes(gate.dataset.todoId)) gate.setAttribute('aria-pressed', 'true');
   gate.addEventListener('click', () => {
     gate.setAttribute('aria-pressed', String(gate.getAttribute('aria-pressed') !== 'true'));
-    writeSaved(all('.gate').filter((g) => g.getAttribute('aria-pressed') === 'true').map((g) => g.dataset.todo));
+    writeSaved(all('.gate').filter((g) => g.getAttribute('aria-pressed') === 'true').map((g) => g.dataset.todoId));
     updateVerdict();
   });
 });
-updateVerdict();
 
 // Blue example
-const decide = (text) => {
+const decide = (state) => {
+  blueState = state;
+  const s = STR[getLang()];
+  const text = state === 'approved' ? s.blueApproved : state === 'declined' ? s.blueDeclined : '';
   byId('blue-outcome').textContent = text;
   byId('blue-pending').hidden = Boolean(text);
   byId('blue-decided').hidden = !text;
 };
-byId('blue-approve').addEventListener('click', () => decide('Approved, applied and logged.'));
-byId('blue-decline').addEventListener('click', () => decide('Declined. Nothing changes.'));
+byId('blue-approve').addEventListener('click', () => decide('approved'));
+byId('blue-decline').addEventListener('click', () => decide('declined'));
 byId('blue-reset').addEventListener('click', () => decide(''));
+
+applyLang(getLang());
