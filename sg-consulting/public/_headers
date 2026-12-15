@@ -1,0 +1,41 @@
+# Security headers for every response. Inline style attributes are used
+# throughout the page, so style-src allows 'unsafe-inline'; script-src does not.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+
+# Keep search engines out of the workers.dev preview until go-live.
+# Remove this block when connecting the production custom domain.
+https://sg-consulting.sujoy-guha2.workers.dev/*
+  X-Robots-Tag: noindex
+
+# Pages: always revalidate so edits go live immediately
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+/impressum.html
+  Cache-Control: public, max-age=0, must-revalidate
+/datenschutz.html
+  Cache-Control: public, max-age=0, must-revalidate
+/404.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Static assets: cache for a week (filenames are not content-hashed)
+/assets/*
+  Cache-Control: public, max-age=604800
+/favicon.ico
+  Cache-Control: public, max-age=604800
+/favicon.svg
+  Cache-Control: public, max-age=604800
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800
+
+/robots.txt
+  Cache-Control: public, max-age=3600
+/sitemap.xml
+  Cache-Control: public, max-age=3600

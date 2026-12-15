@@ -1,0 +1,10 @@
+{
+	"name": "sg-consulting",
+	// Static site — no Worker script needed
+	"compatibility_date": "2026-12-15",
+	"workers_dev": true,
+	"assets": {
+		"directory": "./public",
+		"not_found_handling": "404-page"
+	}
+}
