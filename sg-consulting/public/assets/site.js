@@ -1,0 +1,37 @@
+const all = (s) => [...document.querySelectorAll(s)];
+const byId = (id) => document.getElementById(id);
+
+// Services: one panel at a time
+all('[data-tab]').forEach((tab) => tab.addEventListener('click', () => {
+  all('[data-tab]').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+  all('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab.dataset.tab; });
+}));
+
+// Go-live check
+const join = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+all('.gate').forEach((gate) => gate.addEventListener('click', () => {
+  gate.setAttribute('aria-pressed', String(gate.getAttribute('aria-pressed') !== 'true'));
+  const open = all('.gate').filter((g) => g.getAttribute('aria-pressed') !== 'true');
+  const critical = open.filter((g) => 'critical' in g.dataset);
+  let verdict = 'Go';
+  let reason = 'Everything on this list is in place. Record the decision and the evidence behind it.';
+  if (critical.length) {
+    verdict = 'Not yet';
+    reason = 'Close ' + join(critical.map((g) => g.dataset.todo)) + ' before you commit to the date.';
+  } else if (open.length) {
+    verdict = 'Go, with conditions';
+    reason = 'Agree an owner and a deadline for ' + join(open.map((g) => g.dataset.todo)) + '.';
+  }
+  byId('verdict').textContent = verdict;
+  byId('reason').textContent = reason;
+}));
+
+// Blue example
+const decide = (text) => {
+  byId('blue-outcome').textContent = text;
+  byId('blue-pending').hidden = Boolean(text);
+  byId('blue-decided').hidden = !text;
+};
+byId('blue-approve').addEventListener('click', () => decide('Approved, applied and logged.'));
+byId('blue-decline').addEventListener('click', () => decide('Declined. Nothing changes.'));
+byId('blue-reset').addEventListener('click', () => decide(''));

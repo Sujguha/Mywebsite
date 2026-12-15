@@ -1,0 +1,18 @@
+@font-face{font-family:"Instrument Sans";src:url("instrument-sans.woff2") format("woff2");font-weight:400 700;font-display:swap}
+html{scroll-behavior:smooth}
+body{margin:0}
+a{color:#0F4A3A}a:hover{color:#1C7A60}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #1C7A60;outline-offset:3px}
+#check button:focus-visible{outline-offset:-3px}
+.btn:hover{background:#1C7A60 !important;color:#fff !important}.lime:hover{background:#fff !important}
+.gate:hover{background-color:#EFF4F1 !important}
+summary::-webkit-details-marker{display:none}summary{list-style:none}
+.plus{transition:transform .2s}details[open] .plus{transform:rotate(45deg)}
+.draw{stroke-dasharray:1;animation:draw 1.8s cubic-bezier(.4,0,.1,1) both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.draw{animation:none}.plus{transition:none}}
+[hidden]{display:none !important}
+.tab{background:transparent;color:#14231E}.tab[aria-pressed="true"]{background:#0F4A3A;color:#fff}
+.gate .box{background:#fff}.gate .box svg{opacity:0}.gate[aria-pressed="true"] .box{background:#0F4A3A}.gate[aria-pressed="true"] .box svg{opacity:1}
+footer a{color:inherit;text-underline-offset:4px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
