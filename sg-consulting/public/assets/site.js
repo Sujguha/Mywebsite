@@ -1,6 +1,16 @@
 const all = (s) => [...document.querySelectorAll(s)];
 const byId = (id) => document.getElementById(id);
 
+// Scroll reveal
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add('in'); });
+  }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
+  all('.reveal').forEach((el) => io.observe(el));
+} else {
+  all('.reveal').forEach((el) => el.classList.add('in'));
+}
+
 // Services: one panel at a time
 all('[data-tab]').forEach((tab) => tab.addEventListener('click', () => {
   all('[data-tab]').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
