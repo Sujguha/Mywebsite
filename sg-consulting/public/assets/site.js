@@ -1,3 +1,5 @@
+document.documentElement.classList.add('js');
+
 const all = (s) => [...document.querySelectorAll(s)];
 const byId = (id) => document.getElementById(id);
 
@@ -15,14 +17,18 @@ if ('IntersectionObserver' in window) {
 const navLinks = all('nav a[href^="#"]:not(.btn)');
 const spySections = navLinks.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
 if ('IntersectionObserver' in window && spySections.length) {
+  const intersecting = new Set();
   const spy = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      const link = navLinks.find((a) => a.getAttribute('href') === '#' + entry.target.id);
-      if (!link) return;
-      navLinks.forEach((a) => a.classList.remove('active-link'));
-      link.classList.add('active-link');
+      if (entry.isIntersecting) intersecting.add(entry.target.id);
+      else intersecting.delete(entry.target.id);
     });
+    navLinks.forEach((a) => a.classList.remove('active-link'));
+    if (intersecting.size) {
+      const activeId = spySections.find((s) => intersecting.has(s.id))?.id;
+      const link = navLinks.find((a) => a.getAttribute('href') === '#' + activeId);
+      if (link) link.classList.add('active-link');
+    }
   }, { threshold: 0, rootMargin: '-40% 0px -55% 0px' });
   spySections.forEach((s) => spy.observe(s));
 }
