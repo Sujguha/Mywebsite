@@ -35,8 +35,11 @@ all('[data-tab]').forEach((tab) => tab.addEventListener('click', () => {
 
 // Go-live check
 const join = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
-all('.gate').forEach((gate) => gate.addEventListener('click', () => {
-  gate.setAttribute('aria-pressed', String(gate.getAttribute('aria-pressed') !== 'true'));
+const GATE_KEY = 'sg-golive-gates';
+const readSaved = () => { try { return JSON.parse(localStorage.getItem(GATE_KEY) || '[]'); } catch { return []; } };
+const writeSaved = (todos) => { try { localStorage.setItem(GATE_KEY, JSON.stringify(todos)); } catch {} };
+
+function updateVerdict() {
   const open = all('.gate').filter((g) => g.getAttribute('aria-pressed') !== 'true');
   const critical = open.filter((g) => 'critical' in g.dataset);
   let verdict = 'Go';
@@ -50,7 +53,18 @@ all('.gate').forEach((gate) => gate.addEventListener('click', () => {
   }
   byId('verdict').textContent = verdict;
   byId('reason').textContent = reason;
-}));
+}
+
+const saved = readSaved();
+all('.gate').forEach((gate) => {
+  if (saved.includes(gate.dataset.todo)) gate.setAttribute('aria-pressed', 'true');
+  gate.addEventListener('click', () => {
+    gate.setAttribute('aria-pressed', String(gate.getAttribute('aria-pressed') !== 'true'));
+    writeSaved(all('.gate').filter((g) => g.getAttribute('aria-pressed') === 'true').map((g) => g.dataset.todo));
+    updateVerdict();
+  });
+});
+updateVerdict();
 
 // Blue example
 const decide = (text) => {
