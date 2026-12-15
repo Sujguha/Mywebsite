@@ -12,7 +12,7 @@ if ('IntersectionObserver' in window) {
 }
 
 // Scrollspy nav
-const navLinks = all('nav a[href^="#"]');
+const navLinks = all('nav a[href^="#"]:not(.btn)');
 const spySections = navLinks.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
 if ('IntersectionObserver' in window && spySections.length) {
   const spy = new IntersectionObserver((entries) => {
