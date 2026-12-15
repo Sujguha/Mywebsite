@@ -36,7 +36,12 @@ all('[data-tab]').forEach((tab) => tab.addEventListener('click', () => {
 // Go-live check
 const join = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 const GATE_KEY = 'sg-golive-gates';
-const readSaved = () => { try { return JSON.parse(localStorage.getItem(GATE_KEY) || '[]'); } catch { return []; } };
+const readSaved = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(GATE_KEY) || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch { return []; }
+};
 const writeSaved = (todos) => { try { localStorage.setItem(GATE_KEY, JSON.stringify(todos)); } catch {} };
 
 function updateVerdict() {
