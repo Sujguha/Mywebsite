@@ -13,14 +13,22 @@
 https://sg-consulting.sujoy-guha2.workers.dev/*
   X-Robots-Tag: noindex
 
-# Pages: always revalidate so edits go live immediately
+# Pages: always revalidate so edits go live immediately.
+# Cloudflare's default HTML handling serves these at the extensionless
+# path and redirects the .html one here, so both are listed.
 /
   Cache-Control: public, max-age=0, must-revalidate
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
+/impressum
+  Cache-Control: public, max-age=0, must-revalidate
 /impressum.html
   Cache-Control: public, max-age=0, must-revalidate
+/datenschutz
+  Cache-Control: public, max-age=0, must-revalidate
 /datenschutz.html
+  Cache-Control: public, max-age=0, must-revalidate
+/404
   Cache-Control: public, max-age=0, must-revalidate
 /404.html
   Cache-Control: public, max-age=0, must-revalidate
