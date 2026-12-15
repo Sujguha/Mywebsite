@@ -11,6 +11,22 @@ if ('IntersectionObserver' in window) {
   all('.reveal').forEach((el) => el.classList.add('in'));
 }
 
+// Scrollspy nav
+const navLinks = all('nav a[href^="#"]');
+const spySections = navLinks.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+if ('IntersectionObserver' in window && spySections.length) {
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const link = navLinks.find((a) => a.getAttribute('href') === '#' + entry.target.id);
+      if (!link) return;
+      navLinks.forEach((a) => a.classList.remove('active-link'));
+      link.classList.add('active-link');
+    });
+  }, { threshold: 0, rootMargin: '-40% 0px -55% 0px' });
+  spySections.forEach((s) => spy.observe(s));
+}
+
 // Services: one panel at a time
 all('[data-tab]').forEach((tab) => tab.addEventListener('click', () => {
   all('[data-tab]').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
