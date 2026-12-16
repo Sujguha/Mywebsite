@@ -25,8 +25,6 @@ const STR = {
     kpiDrift4: '4 UNOWNED',
     kpiAuditGood: '100% LOGGED',
     kpiAuditBad: 'FRAGMENTED',
-    blueApproved: 'APPROVED · LOGGED TO AUDIT TRAIL',
-    blueDeclined: 'HELD · GATE REMAINS LOCKED',
   },
   de: {
     join: (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]),
@@ -47,11 +45,8 @@ const STR = {
     kpiDrift4: '4 OHNE EIGENTÜMER',
     kpiAuditGood: '100 % PROTOKOLLIERT',
     kpiAuditBad: 'FRAGMENTIERT',
-    blueApproved: 'FREIGEGEBEN · IM AUDIT-TRAIL PROTOKOLLIERT',
-    blueDeclined: 'ZURÜCKGESTELLT · GATE BLEIBT GESPERRT',
   },
 };
-let blueState = '';
 let govMode = true;
 const getLang = () => { try { return localStorage.getItem(LANG_KEY) === 'de' ? 'de' : 'en'; } catch { return 'en'; } };
 const setLangStorage = (lang) => { try { localStorage.setItem(LANG_KEY, lang); } catch {} };
@@ -70,7 +65,6 @@ function applyLang(lang) {
   all('[data-lang]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang)));
   updateVerdict();
   renderTelemetry();
-  if (blueState) decide(blueState);
 }
 
 all('[data-lang]').forEach((btn) => btn.addEventListener('click', () => {
@@ -244,21 +238,5 @@ if (copyBtn) {
     });
   });
 }
-
-// Blue interactive proposal card
-const decide = (state) => {
-  blueState = state;
-  const s = STR[getLang()];
-  const text = state === 'approved' ? s.blueApproved : state === 'declined' ? s.blueDeclined : '';
-  const outcome = byId('blue-outcome');
-  const pending = byId('blue-pending');
-  const decided = byId('blue-decided');
-  if (outcome) outcome.textContent = text;
-  if (pending) pending.hidden = Boolean(text);
-  if (decided) decided.hidden = !text;
-};
-byId('blue-approve')?.addEventListener('click', () => decide('approved'));
-byId('blue-decline')?.addEventListener('click', () => decide('declined'));
-byId('blue-reset')?.addEventListener('click', () => decide(''));
 
 applyLang(getLang());
